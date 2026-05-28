@@ -1,0 +1,342 @@
+/* -------------------------------------------------------------
+   EternalOrbit Premium Apple-Style Luxury Romantic CSS
+   ------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  
+  --color-dark-void: #050508;
+  --color-maroon-dark: #12080c;
+  --color-rose: #ff758c;
+  --color-rose-light: #ff7eb3;
+  --color-gold: #e5c158;
+  --color-gold-muted: rgba(229, 193, 88, 0.4);
+  
+  --glass-bg: rgba(10, 8, 12, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-border-hover: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Base resets and scroll physics */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-dark-void);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(255, 117, 140, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(229, 193, 88, 0.03) 0%, transparent 40%);
+  color: #f3f4f6;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-dark-void);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-rose);
+}
+
+/* Typography styles */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* 3D Canvas Background */
+#heartsCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Lock Screen Overlay */
+#lockScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, #180d14 0%, #050508 100%);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#lockScreen.unlocked {
+  opacity: 0;
+  transform: scale(1.15);
+  pointer-events: none;
+}
+
+/* Lock screen card glass */
+.lock-card {
+  background: rgba(18, 12, 17, 0.7);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+}
+
+/* Custom keypads buttons for lock screen */
+.keypad-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.keypad-btn:active {
+  background: var(--color-rose);
+  transform: scale(0.92);
+  border-color: var(--color-rose);
+  box-shadow: 0 0 15px rgba(255, 117, 140, 0.4);
+}
+
+/* Dots indicator for passcode */
+.passcode-dots {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.passcode-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+.passcode-dot.filled {
+  background: var(--color-rose);
+  border-color: var(--color-rose);
+  box-shadow: 0 0 10px var(--color-rose);
+}
+
+.passcode-dot.error {
+  animation: shakeDot 0.15s ease 3;
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
+@keyframes shakeDot {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+/* Main app container initial state */
+#mainApp {
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  z-index: 10;
+  position: relative;
+}
+
+#mainApp.visible {
+  opacity: 1;
+}
+
+/* Premium Text Gradients */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #ffffff 40%, var(--color-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-rose-gradient {
+  background: linear-gradient(135deg, #ffffff 45%, var(--color-rose) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glass panel components */
+.romantic-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: all 0.4s ease;
+}
+
+.romantic-glass:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 15px 45px rgba(0,0,0,0.7);
+}
+
+/* Floating Audio Player wave indicator */
+.audio-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+}
+
+.wave-bar {
+  width: 2px;
+  height: 2px;
+  background-color: var(--color-rose);
+  border-radius: 1px;
+}
+
+.wave-bar.playing {
+  animation: pulseBar 1.2s ease infinite alternate;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0.1s; }
+.wave-bar:nth-child(2) { animation-delay: 0.3s; }
+.wave-bar:nth-child(3) { animation-delay: 0.6s; }
+.wave-bar:nth-child(4) { animation-delay: 0.2s; }
+.wave-bar:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes pulseBar {
+  0% { height: 4px; }
+  100% { height: 18px; }
+}
+
+/* Interactive Timeline Track */
+.timeline-track {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.08) 10%, rgba(255, 117, 140, 0.2) 50%, rgba(229, 193, 88, 0.2) 90%, transparent);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-dark-void);
+  border: 2px solid var(--color-rose);
+  z-index: 2;
+  box-shadow: 0 0 10px var(--color-rose);
+  transition: all 0.3s ease;
+}
+
+.timeline-dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-rose);
+}
+
+.timeline-dot.gold {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 10px var(--color-gold);
+}
+
+.timeline-dot.gold::after {
+  background: var(--color-gold);
+}
+
+/* 3D Image Slider Carousel */
+.slider-container {
+  position: relative;
+  height: 480px;
+  width: 100%;
+  perspective: 1200px;
+}
+
+.slider-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.9) translateZ(-100px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.slider-slide.active {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  pointer-events: auto;
+}
+
+.slider-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.slider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.slider-dot.active {
+  background: var(--color-rose);
+  transform: scale(1.25);
+  box-shadow: 0 0 6px var(--color-rose);
+}
+
+/* Mobile Responsive Tweaks */
+@media (max-width: 768px) {
+  .timeline-track {
+    left: 20px;
+    transform: none;
+  }
+  
+  .timeline-dot {
+    left: 20px;
+    transform: translateY(-50%);
+  }
+  
+  .slider-container {
+    height: 320px;
+  }
+}

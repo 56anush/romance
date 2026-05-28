@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EternalOrbit - Our Love Story in 3D</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rose: '#ff758c',
+            gold: '#e5c158',
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- ThreeJS, GSAP, and ScrollTrigger CDNs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body class="bg-[#050508] text-gray-100 overflow-x-hidden selection:bg-rose selection:text-white">
+
+  <!-- Three.js 3D Background Hearts Canvas -->
+  <canvas id="heartsCanvas"></canvas>
+
+  <!-- Lock Screen Overlay -->
+  <div id="lockScreen" class="flex flex-col items-center justify-center">
+    <div class="lock-card px-8 py-10 rounded-3xl w-80 text-center flex flex-col items-center">
+      <div class="w-16 h-16 rounded-full bg-rose/10 flex items-center justify-center text-rose border border-rose/20 mb-6 shadow-[0_0_15px_rgba(255,117,140,0.2)]">
+        <i class="fa-solid fa-lock-open text-2xl"></i>
+      </div>
+      <h2 class="text-2xl text-white mb-2">Unlock Our Galaxy</h2>
+      <p class="text-xs text-gray-400 mb-6">Enter our special passcode (anniversary date)<br><span class="text-rose/70 font-semibold mt-1 block">Hint: 1204</span></p>
+      
+      <!-- Passcode dots -->
+      <div class="passcode-dots" id="passcodeDots">
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+        <span class="passcode-dot"></span>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-4 w-full max-w-[240px]">
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(1)">1</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(2)">2</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(3)">3</button>
+        
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(4)">4</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(5)">5</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(6)">6</button>
+        
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(7)">7</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(8)">8</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(9)">9</button>
+        
+        <button class="keypad-btn w-14 h-14 rounded-full text-sm text-gray-400 font-medium flex items-center justify-center focus:outline-none" onclick="clearCode()">C</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-xl text-white font-medium flex items-center justify-center focus:outline-none" onclick="pressKey(0)">0</button>
+        <button class="keypad-btn w-14 h-14 rounded-full text-sm text-gray-400 flex items-center justify-center focus:outline-none" onclick="backspaceCode()"><i class="fa-solid fa-arrow-left"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Player Dock -->
+  <div class="fixed bottom-6 left-6 z-50">
+    <div class="romantic-glass px-4 py-3 rounded-full flex items-center gap-4">
+      <button id="playAudioBtn" class="w-10 h-10 rounded-full bg-rose text-white flex items-center justify-center shadow-[0_0_15px_rgba(255,117,140,0.3)] hover:scale-105 active:scale-95 transition-all">
+        <i class="fa-solid fa-play ml-1" id="playIcon"></i>
+      </button>
+      <div>
+        <span class="text-xs font-semibold block tracking-wider uppercase text-rose">Our Theme Song</span>
+        <span class="text-[10px] text-gray-400 block max-w-[120px] truncate">Perfect Melody.mp3</span>
+      </div>
+      <!-- Pulse bars visualizer -->
+      <div class="audio-wave mr-1" id="audioWave">
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+      </div>
+    </div>
+    <audio id="loveThemeSong" loop preload="auto" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"></audio>
+  </div>
+
+  <!-- Main App Content (unlocked) -->
+  <main id="mainApp">
+    
+    <!-- Floating Apple-style Navbar -->
+    <header class="fixed top-0 left-0 w-full z-40 py-6 px-8 flex justify-between items-center transition-all" id="appNavbar">
+      <a href="#" class="font-serif text-2xl tracking-wide text-rose font-medium shadow-sm flex items-center gap-2">
+        <i class="fa-solid fa-heart-pulse animate-pulse"></i>
+        <span>EternalOrbit</span>
+      </a>
+      <a href="#letters" class="romantic-glass px-6 py-2 rounded-full text-xs font-semibold uppercase tracking-wider text-rose border border-rose/20 hover:bg-rose/5 active:scale-95 transition-all">
+        Read Letters <i class="fa-solid fa-envelope-open-text ml-1"></i>
+      </a>
+    </header>
+
+    <!-- Cinematic Hero Section -->
+    <section class="min-height-vh-100 flex flex-col justify-center items-center px-4 relative pt-32 pb-20 select-none">
+      <div class="text-center max-w-3xl z-10">
+        <span class="text-xs uppercase tracking-[0.3em] text-rose font-bold block mb-4 animate-fade-in">A cosmic celebration of our love</span>
+        <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 leading-tight">
+          A Journey Across <span class="text-rose-gradient block md:inline">Space and Time</span>
+        </h1>
+        <p class="text-sm md:text-base text-gray-400 mb-12 max-w-lg mx-auto font-light leading-relaxed">
+          From the moment our stars aligned, every second has been a beautiful step in our orbit together. Here is our story, written in the cosmos.
+        </p>
+
+        <!-- Love Counter Widget -->
+        <div class="romantic-glass px-6 py-8 md:px-12 rounded-[2rem] max-w-2xl mx-auto border border-white/5 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-rose/5 rounded-full blur-2xl"></div>
+          <span class="text-xs uppercase tracking-widest text-gold font-bold block mb-6">Days we have been in love</span>
+          
+          <div class="grid grid-cols-4 gap-4 md:gap-8">
+            <div class="text-center">
+              <span class="text-4xl md:text-5xl font-serif text-white font-medium block" id="daysVal">00</span>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400">Days</span>
+            </div>
+            <div class="text-center">
+              <span class="text-4xl md:text-5xl font-serif text-white font-medium block" id="hoursVal">00</span>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400">Hours</span>
+            </div>
+            <div class="text-center">
+              <span class="text-4xl md:text-5xl font-serif text-white font-medium block" id="minsVal">00</span>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400">Mins</span>
+            </div>
+            <div class="text-center animate-pulse">
+              <span class="text-4xl md:text-5xl font-serif text-rose font-medium block" id="secsVal">00</span>
+              <span class="text-[10px] uppercase tracking-widest text-rose/70 font-semibold">Secs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parallax Memory Timeline -->
+    <section class="py-32 px-4 relative max-w-5xl mx-auto overflow-hidden" id="timeline">
+      <h2 class="text-4xl md:text-5xl text-center text-white mb-20">Our Celestial Milestones</h2>
+      
+      <div class="relative w-full">
+        <!-- Timeline vertical track line -->
+        <div class="timeline-track"></div>
+
+        <!-- Milestone 1: The Spark -->
+        <div class="timeline-item flex flex-col md:flex-row items-center md:justify-between w-full mb-32 relative z-10">
+          <div class="timeline-dot"></div>
+          <div class="w-full md:w-[45%] md:text-right pr-0 md:pr-10 order-2 md:order-1 mt-6 md:mt-0">
+            <span class="text-rose text-sm font-semibold block mb-2 font-serif">October 14, 2024</span>
+            <h3 class="text-2xl text-white mb-4">The Moment Stars Aligned</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light">
+              It started with a simple message, a digital spark that instantly felt like magic. We couldn't stop laughing, chatting, and talking. The universe knew it was destiny.
+            </p>
+          </div>
+          <div class="w-full md:w-[45%] order-1 md:order-2">
+            <!-- Glass card placeholder / minimal decoration -->
+            <div class="romantic-glass p-6 rounded-2xl border border-white/5 flex items-center justify-center h-48 relative overflow-hidden">
+              <i class="fa-solid fa-comment-dots text-6xl text-rose/10 absolute rotate-12 right-6"></i>
+              <div class="text-center">
+                <span class="text-sm font-serif block italic mb-2">"Hey there..."</span>
+                <span class="text-[10px] text-gray-500 uppercase tracking-widest">Our very first message</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Milestone 2: First Date -->
+        <div class="timeline-item flex flex-col md:flex-row items-center md:justify-between w-full mb-32 relative z-10">
+          <div class="timeline-dot gold"></div>
+          <div class="w-full md:w-[45%] order-2 mt-6 md:mt-0">
+            <!-- Real photo slot 1 -->
+            <div class="romantic-glass overflow-hidden rounded-2xl border border-white/5 h-64 shadow-2xl relative group">
+              <img src="assets/couple_cafe.png" alt="First Date Cafe Illustration" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                <span class="text-[10px] uppercase tracking-widest text-gold font-semibold">Memories of Warm Coffee & Sweet Talk</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-full md:w-[45%] pl-0 md:pl-10 order-1">
+            <span class="text-gold text-sm font-semibold block mb-2 font-serif">December 4, 2024</span>
+            <h3 class="text-2xl text-white mb-4">First Café Rendezvous</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light">
+              Sharing that first cup of warm cappuccino, sharing silent glances and endless smiles. Time froze in that cozy corner. That was the day we made it official.
+            </p>
+          </div>
+        </div>
+
+        <!-- Milestone 3: Stars and Dreams -->
+        <div class="timeline-item flex flex-col md:flex-row items-center md:justify-between w-full mb-32 relative z-10">
+          <div class="timeline-dot"></div>
+          <div class="w-full md:w-[45%] md:text-right pr-0 md:pr-10 order-2 md:order-1 mt-6 md:mt-0">
+            <span class="text-rose text-sm font-semibold block mb-2 font-serif">February 14, 2025</span>
+            <h3 class="text-2xl text-white mb-4">Under the Crimson Canopy</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light">
+              Our first Valentine's together under a beautifully decorated ceiling, promise cards in hand, laughing as we whispered our wishes into the night sky.
+            </p>
+          </div>
+          <div class="w-full md:w-[45%] order-1 md:order-2">
+            <div class="romantic-glass overflow-hidden rounded-2xl border border-white/5 h-64 shadow-2xl relative group">
+              <img src="assets/couple_stars.png" alt="Starlit Couple Illustration" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                <span class="text-[10px] uppercase tracking-widest text-rose font-semibold">Dreaming of the Infinite Future Together</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Milestone 4: Beach Travels -->
+        <div class="timeline-item flex flex-col md:flex-row items-center md:justify-between w-full relative z-10">
+          <div class="timeline-dot gold"></div>
+          <div class="w-full md:w-[45%] order-2 mt-6 md:mt-0">
+            <div class="romantic-glass overflow-hidden rounded-2xl border border-white/5 h-64 shadow-2xl relative group">
+              <img src="assets/couple_beach.png" alt="Bioluminescent Beach Couple Illustration" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                <span class="text-[10px] uppercase tracking-widest text-gold font-semibold">Walking Hand in Hand on Bioluminescent Sands</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-full md:w-[45%] pl-0 md:pl-10 order-1">
+            <span class="text-gold text-sm font-semibold block mb-2 font-serif">April 28, 2025</span>
+            <h3 class="text-2xl text-white mb-4">Chasing Ocean Sunsets</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light">
+              Walking along the shore as the waves washed away our footprints. Whispering secrets while the setting sun painted the sky in shades of gold and violet.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Personalized letters carousel -->
+    <section class="py-32 px-4 relative max-w-4xl mx-auto" id="letters">
+      <div class="text-center mb-16">
+        <span class="text-xs uppercase tracking-[0.2em] text-rose font-bold block mb-4">Sweet Messages</span>
+        <h2 class="text-4xl text-white">Letters From the Heart</h2>
+      </div>
+
+      <div class="slider-container" id="lettersSlider">
+        
+        <!-- Letter 1 -->
+        <div class="slider-slide active">
+          <div class="romantic-glass p-8 md:p-12 rounded-3xl h-full flex flex-col justify-between border border-white/5 relative overflow-hidden">
+            <i class="fa-solid fa-quote-left text-7xl text-rose/5 absolute left-8 top-8"></i>
+            <div class="z-10">
+              <h3 class="text-2xl text-rose font-serif mb-6">To My Brightest Star</h3>
+              <p class="text-sm text-gray-300 font-light leading-relaxed mb-6 italic">
+                "No matter how dark the universe gets, your smile acts as my guiding light. You make my world feel warm, secure, and infinitely happier. Thank you for just being you and holding my hand through every chapter of this beautiful journey."
+              </p>
+            </div>
+            <div class="text-right z-10">
+              <span class="text-xs uppercase tracking-widest text-gold block font-semibold">Forever Yours,</span>
+              <span class="text-sm font-serif italic text-white font-medium">Your Boy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Letter 2 -->
+        <div class="slider-slide">
+          <div class="romantic-glass p-8 md:p-12 rounded-3xl h-full flex flex-col justify-between border border-white/5 relative overflow-hidden">
+            <i class="fa-solid fa-quote-left text-7xl text-rose/5 absolute left-8 top-8"></i>
+            <div class="z-10">
+              <h3 class="text-2xl text-gold font-serif mb-6">Our Infinite Compounding</h3>
+              <p class="text-sm text-gray-300 font-light leading-relaxed mb-6 italic">
+                "Like compound interest, my love for you grows and multiplies exponentially every single day. The small moments we share, the laughs, the simple coffees, add up to build a treasure chest of absolute joy. I love you to the edge of the galaxy."
+              </p>
+            </div>
+            <div class="text-right z-10">
+              <span class="text-xs uppercase tracking-widest text-rose block font-semibold">Forever Yours,</span>
+              <span class="text-sm font-serif italic text-white font-medium">Your Boy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Letter 3 -->
+        <div class="slider-slide">
+          <div class="romantic-glass p-8 md:p-12 rounded-3xl h-full flex flex-col justify-between border border-white/5 relative overflow-hidden">
+            <i class="fa-solid fa-quote-left text-7xl text-rose/5 absolute left-8 top-8"></i>
+            <div class="z-10">
+              <h3 class="text-2xl text-rose font-serif mb-6">A Promise in the Cosmos</h3>
+              <p class="text-sm text-gray-300 font-light leading-relaxed mb-6 italic">
+                "I promise to always listen to you, to hug you tighter when things get stressful, to cook your favorite meals, and to look at you with the same eyes that fell in love with you on day one. You are my home, my peace, and my final orbit."
+              </p>
+            </div>
+            <div class="text-right z-10">
+              <span class="text-xs uppercase tracking-widest text-gold block font-semibold">Forever Yours,</span>
+              <span class="text-sm font-serif italic text-white font-medium">Your Boy</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Slider Dots navigation -->
+      <div class="slider-dots" id="lettersDots">
+        <span class="slider-dot active" onclick="jumpToSlide(0)"></span>
+        <span class="slider-dot" onclick="jumpToSlide(1)"></span>
+        <span class="slider-dot" onclick="jumpToSlide(2)"></span>
+      </div>
+    </section>
+
+    <!-- Luxury Minimalist Footer -->
+    <footer class="py-12 border-t border-white/5 text-center mt-20 select-none">
+      <div class="mb-4 text-rose text-2xl tracking-widest font-serif font-light">E T E R N A L  O R B I T</div>
+      <p class="text-[10px] uppercase tracking-widest text-gray-500 mb-2">Designed for the most special girl in the universe</p>
+      <p class="text-xs text-gray-600">© 2026 Love Galaxy Platforms. Built with infinite care.</p>
+    </footer>
+
+  </main>
+
+  <!-- script.js link -->
+  <script src="script.js"></script>
+</body>
+</html>
